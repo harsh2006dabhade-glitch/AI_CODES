@@ -1,0 +1,63 @@
+CAPACITY_4 = 4
+CAPACITY_3 = 3
+START = (0, 0)
+
+def successors(state):
+    x, y = state
+    result = []
+
+    result.append(("Fill 4-litre jug", (CAPACITY_4, y)))
+    result.append(("Fill 3-litre jug", (x, CAPACITY_3)))
+
+    result.append(("Empty 4-litre jug", (0, y)))
+    result.append(("Empty 3-litre jug", (x, 0)))
+
+    amount = min(x, CAPACITY_3 - y)
+    result.append(("Pour 4-litre jug -> 3-litre jug", (x - amount, y + amount)))
+
+    amount = min(y, CAPACITY_4 - x)
+    result.append(("Pour 3-litre jug -> 4-litre jug", (x + amount, y - amount)))
+
+    return [(action, nxt) for action, nxt in result if nxt != state]
+
+def dfs(start):
+    stack = [start]
+    parent = {start: None}
+    action_to_state = {}
+    visited = set()
+
+    while stack:
+        state = stack.pop()
+
+        if state in visited:
+            continue
+
+        visited.add(state)
+
+        if state[0] == 2:
+            path = []
+            current = state
+
+            while current is not None:
+                path.append(current)
+                current = parent[current]
+
+            path.reverse()
+            actions = [action_to_state[s] for s in path[1:]]
+            return path, actions
+
+        for action, next_state in successors(state):
+            if next_state not in visited and next_state not in parent:
+                parent[next_state] = state
+                action_to_state[next_state] = action
+                stack.append(next_state)
+
+    return None, None
+
+path, actions = dfs(START)
+
+if path is None:
+    print("No solution found.")
+else:
+    for index, state in enumerate(path):
+        print(state)
